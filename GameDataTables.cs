@@ -120,6 +120,15 @@ public static Dictionary<int, StatCostInfo> BuildStatCostLookup(string dir)
     int posIdx = Array.IndexOf(header, "descstrpos");
     int negIdx = Array.IndexOf(header, "descstrneg");
     int str2Idx = Array.IndexOf(header, "descstr2");
+    int valShiftIdx = Array.IndexOf(header, "ValShift");
+    int signedIdx = Array.IndexOf(header, "Signed");
+    int saveBitsIdx = Array.IndexOf(header, "Save Bits");
+    int saveAddIdx = Array.IndexOf(header, "Save Add");
+    int csvBitsIdx = Array.IndexOf(header, "CSvBits");
+    int saveParamBitsIdx = Array.IndexOf(header, "Save Param Bits");
+    int opIdx = Array.IndexOf(header, "op");
+    int opParamIdx = Array.IndexOf(header, "op param");
+    int opBaseIdx = Array.IndexOf(header, "op base");
 
     if (idIdx < 0 || nameIdx < 0) return lookup;
 
@@ -136,7 +145,18 @@ public static Dictionary<int, StatCostInfo> BuildStatCostLookup(string dir)
             string neg = (negIdx >= 0 && cols.Length > negIdx) ? cols[negIdx].Trim() : "";
             string str2 = (str2Idx >= 0 && cols.Length > str2Idx) ? cols[str2Idx].Trim() : "";
 
-            lookup[id] = new StatCostInfo(id, statName, priority, func, val, pos, neg, str2);
+            int valShift = (valShiftIdx >= 0 && cols.Length > valShiftIdx && int.TryParse(cols[valShiftIdx].Trim(), out var vs)) ? vs : 0;
+            bool signed = signedIdx >= 0 && cols.Length > signedIdx && cols[signedIdx].Trim() == "1";
+            int saveBits = (saveBitsIdx >= 0 && cols.Length > saveBitsIdx && int.TryParse(cols[saveBitsIdx].Trim(), out var sb)) ? sb : 0;
+            int saveAdd = (saveAddIdx >= 0 && cols.Length > saveAddIdx && int.TryParse(cols[saveAddIdx].Trim(), out var sa)) ? sa : 0;
+            int csvBits = (csvBitsIdx >= 0 && cols.Length > csvBitsIdx && int.TryParse(cols[csvBitsIdx].Trim(), out var cb)) ? cb : 0;
+            int saveParamBits = (saveParamBitsIdx >= 0 && cols.Length > saveParamBitsIdx && int.TryParse(cols[saveParamBitsIdx].Trim(), out var spb)) ? spb : 0;
+            string op = (opIdx >= 0 && cols.Length > opIdx) ? cols[opIdx].Trim() : "";
+            string opParam = (opParamIdx >= 0 && cols.Length > opParamIdx) ? cols[opParamIdx].Trim() : "";
+            string opBase = (opBaseIdx >= 0 && cols.Length > opBaseIdx) ? cols[opBaseIdx].Trim() : "";
+
+            lookup[id] = new StatCostInfo(id, statName, priority, func, val, pos, neg, str2,
+                valShift, signed, saveBits, saveAdd, csvBits, saveParamBits, op, opParam, opBase);
         }
     }
 

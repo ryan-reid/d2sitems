@@ -15,7 +15,8 @@ namespace D2SItems;
 public record GemMod(string Code, string Param, int Min, int Max);
 public record GemModSet(List<GemMod> WeaponMods, List<GemMod> HelmMods, List<GemMod> ShieldMods);
 public record PropertyEntry(int Func, string Stat, string Val);
-public record StatCostInfo(int Id, string StatName, int DescPriority, int DescFunc, int DescVal, string DescStrPos, string DescStrNeg, string DescStr2);
+public record StatCostInfo(int Id, string StatName, int DescPriority, int DescFunc, int DescVal, string DescStrPos, string DescStrNeg, string DescStr2,
+    int ValShift, bool Signed, int SaveBits, int SaveAdd, int CSvBits, int SaveParamBits, string Op, string OpParam, string OpBase);
 
 public class SaveInspectorEngine
 {
@@ -323,7 +324,7 @@ public class SaveInspectorEngine
         {
             var val = save.Stats.GetStat(id);
             if (val != 0)
-                stats[label] = (id is StatId.MaxLife or StatId.MaxMana or StatId.MaxStamina) ? val >> 8 : val;
+                stats[label] = val >> StatValShift(id);
         }
         Add("strength", StatId.Strength);
         Add("dexterity", StatId.Dexterity);
@@ -336,6 +337,9 @@ public class SaveInspectorEngine
         Add("stashGold", StatId.StashGold);
         return stats;
     }
+
+    private int StatValShift(StatId id) =>
+        _statCostLookup.TryGetValue((int)id, out var info) ? info.ValShift : 0;
 
     public Dictionary<string, object?> BuildItemJson(Item item, bool isMercenary = false, bool isCorpse = false)
     {
@@ -587,9 +591,7 @@ public class SaveInspectorEngine
             if (!ranges.TryGetValue(key, out var range)) continue;
             if (range.Min == range.Max) continue;
 
-            var value = stat.Value;
-            if (stat.Id is StatId.MaxLife or StatId.MaxMana or StatId.MaxStamina or StatId.LifePerLevel or StatId.ManaPerLevel)
-                value >>= 8;
+            var value = stat.Value >> StatValShift(stat.Id);
 
             double pct = (double)(value - range.Min) / (range.Max - range.Min) * 100.0;
             pct = Math.Clamp(pct, 0, 100);
@@ -647,9 +649,7 @@ public class SaveInspectorEngine
             ["description"] = FormatStat(stat)
         };
 
-        var value = stat.Value;
-        if (stat.Id is StatId.MaxLife or StatId.MaxMana or StatId.MaxStamina or StatId.LifePerLevel or StatId.ManaPerLevel)
-            value >>= 8;
+        var value = stat.Value >> StatValShift(stat.Id);
         obj["value"] = value;
 
         if (stat.Layer != 0)
@@ -841,10 +841,7 @@ public class SaveInspectorEngine
     public string FormatStat(Stat stat)
     {
         var statIntId = (int)stat.Id;
-        var value = stat.Value;
-
-        if (stat.Id is StatId.MaxLife or StatId.MaxMana or StatId.MaxStamina or StatId.LifePerLevel or StatId.ManaPerLevel)
-            value >>= 8;
+        var value = stat.Value >> StatValShift(stat.Id);
 
         if (IsPerLevelStat(stat.Id))
         {
