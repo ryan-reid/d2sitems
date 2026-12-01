@@ -27,8 +27,9 @@ venv/
 .vscode/
 .idea/
 
-# Agent skill/rule files (kept workspace-local, matching GeminiDiff)
+# Agent files (kept workspace-local, matching GeminiDiff)
 .agents/
+AGENTS.md
 
 # OS
 Thumbs.db
