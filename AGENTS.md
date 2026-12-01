@@ -40,4 +40,29 @@ Configure `d2sitems.conf` for local save and extracted game-data paths. Preserve
 
 ## BKDiablo Data Priority
 
-Use BKDiablo definitions, layouts, and artwork first; use retail only for missing matches. Consult BT-BKDiff parsing conventions. Record provenance and keep `docs/REPAIR_CHECKLIST.md` current.
+Use BKDiablo definitions, layouts, and artwork first; use retail only for missing matches. Record provenance and keep `docs/REPAIR_CHECKLIST.md` current.
+
+Follow the BT-BKDiff data conventions (canonical rules in `E:/Games/GeminiDiff/BT-BKDiff/AGENTS.md`, implementation in its `scripts/d2lib`):
+
+- Derive gameplay values and user-facing names from the source tables and their enUS localization, following the file relationships the game uses. Do not introduce hardcoded affix names, class/skill-tab names, item-type labels, roll ranges, socket counts, or parallel rename tables.
+- Read modifier values from their min, max, and parameter fields according to the property definition; preserve the property's add-or-replace behavior.
+- For Diablo II engine/UI logic, formulas, breakpoints, or bit-shifts, audit against PhrozenKeep (d2mods.info guides and the `ThePhrozenKeep/D2MOO` decompilation) before guessing or hardcoding. D2MOO targets 1.10f; confirm D2R-specific behavior against the DataGuide where they diverge.
+- A UI-only naming override is permitted solely for a verified internal-name vs display-name mismatch. Investigate the source records and localization keys first, document the mismatch, and keep source identifiers for grouping/matching while using localized labels to distinguish similarly named effects.
+- Cover data-resolution changes with regression tests that include new records, missing localization, and similarly named properties.
+
+## Character Gear and Farming Reviews
+
+For character/item rescans, owned-gear recommendations, MF/FCR optimization, partial/full set comparisons, or farming-loadout reviews, read `.agents/skills/d2-gear-advisor/SKILL.md`. Use fresh snapshots and actual saved rolls; previous reports are comparison baselines, not current inventory. The skill includes a snapshot helper and the BK-specific calculation lessons from Holy's reviews. A review does not authorize equipping, transferring, crafting, socketing, or rewriting saves.
+
+## Live Tracker, Overlays and Loot Alerts
+
+For `scripts/mob_tracker*.py` development, live memory/item inspection, missing
+alerts, native overlays, counters/XP, high-end rules or upstream BK affix reviews,
+read `.agents/skills/d2-tracker-maintainer/SKILL.md`. It contains validated layouts,
+failure cases, diagnostic helpers and the history-preserving restart workflow.
+Inspect current process/data/rule state; never reuse old PIDs or assume a proposed
+rule is enabled. Keep tracker alerts separate from the game's actual filter.
+Preserve strict expensive-base preferences and Worldstone-shard/crafting-tablet
+exclusions unless the user changes them. Retain verified-property gating and
+independent charm-family conditions: large-charm standalone pierce does not
+require mastery.
